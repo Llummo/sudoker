@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.auth_router import router as auth_router
 from api.puzzle_router import router as puzzle_router
 from api.ranking_router import router as ranking_router
 
@@ -20,5 +21,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(puzzle_router)
 app.include_router(ranking_router)
