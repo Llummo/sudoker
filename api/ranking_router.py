@@ -165,3 +165,18 @@ def get_history(
     for score in scores:
         response.append(ScoreResponse.from_entity(score))
     return response
+
+
+# Used by the frontend to know if the player already finished that day's puzzle
+@router.get("/{puzzle_date}/players/{player_id}", response_model=ScoreResponse)
+def get_player_score(
+    puzzle_date: Date,
+    player_id: str,
+    difficulty: Difficulty = Query(Difficulty.MEDIUM),
+    service: RankingService = Depends(get_ranking_service),
+) -> ScoreResponse:
+    try:
+        score = service.get_player_score(puzzle_date.isoformat(), difficulty, player_id)
+    except ScoreNotFoundError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+    return ScoreResponse.from_entity(score)
