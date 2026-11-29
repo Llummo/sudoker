@@ -65,6 +65,38 @@ class Board:
         return len(self.get_empty_cells())  == 0
 
 
+    # Converts from a matrix/grid to a Board
+    def from_matrix(self, grid) -> Board:
+        cell_grid = [[]]
+        regions = []
+
+        for row in range(9):
+            cell_row = []
+            for col in range(9):
+                val = grid[row][col]
+                cell_row.append(Cell(row, col, val != 0, val))
+                cell_grid.append(cell_row )
+
+            regions.append(Region(RegionType.ROW, cell_row))
+
+        for col in range(9):
+            col_row = []
+            for row in range(9):
+                val = grid[col][row]
+                col_row.append(Cell(row, col, val !=0, val))
+            regions.append(Region(RegionType.COL, col_row))
+
+
+        for box_row in (0, 3, 6):
+            for box_col in (0, 3, 6):
+                box_cells = []
+                for row in range(box_row, box_row + 3):
+                    for col in range(box_col, box_col + 3):
+                        val = grid[row][col]
+                        box_cells.append(Cell(row, col, val != 0, val))
+                regions.append(Region(RegionType.BOX, box_cells))
+        return Board(cell_grid, regions)
+
     # Returns converts the grid into an integer matrix
     def to_matrix(self) -> list[list[int]]:
         converted = []
@@ -93,7 +125,8 @@ class Board:
         for row in range(9):
             row_cells = []
             for col in range(9):
-                row_cells.append(new_grid[row][col])
+
+                row_cells.append(new_grid[row][col]) 
             new_regions.append(Region(RegionType.ROW, row_cells))
 
         for col in range(9):
