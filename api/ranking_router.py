@@ -152,3 +152,16 @@ def get_ranking(
 ) -> RankingResponse:
     ranking = service.get_ranking(puzzle_date.isoformat(), difficulty, technique, player_id)
     return RankingResponse.from_entity(ranking, player_id)
+
+
+# Whole history of a player (every day they saved a time)
+@router.get("/players/{player_id}/history", response_model=list[ScoreResponse])
+def get_history(
+    player_id: str,
+    service: RankingService = Depends(get_ranking_service),
+) -> list[ScoreResponse]:
+    scores = service.get_history(player_id)
+    response = []
+    for score in scores:
+        response.append(ScoreResponse.from_entity(score))
+    return response
