@@ -43,10 +43,18 @@ class RankingService:
         username: str,
         time_seconds: int,
         grid: list[list[int]],
+        random_puzzle_id: int | None = None,
     ) -> Score:
-        puzzle = self._puzzles.find_by_date_and_difficulty(puzzle_date, difficulty)
-        if puzzle is None:
-            raise PuzzleNotFoundError("No existe un puzzle para esa fecha y dificultad")
+        # /dev: the time of a random puzzle is checked against that puzzle and
+        # goes to the ranking of its day and difficulty
+        if random_puzzle_id is not None:
+            puzzle = self._puzzles.find_random(random_puzzle_id)
+            if puzzle is None or puzzle.date != puzzle_date or puzzle.difficulty != difficulty:
+                raise PuzzleNotFoundError("No existe ese puzzle aleatorio para esa fecha y dificultad")
+        else:
+            puzzle = self._puzzles.find_by_date_and_difficulty(puzzle_date, difficulty)
+            if puzzle is None:
+                raise PuzzleNotFoundError("No existe un puzzle para esa fecha y dificultad")
 
         if grid != puzzle.solution_grid:
             raise InvalidSolutionError("La grilla enviada no coincide con la solución")
