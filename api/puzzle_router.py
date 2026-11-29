@@ -41,6 +41,7 @@ class PuzzleResponse(BaseModel):
     initial_grid: list[list[int]]
     solution_grid: list[list[int]]
     trials: int
+    id: int | None = None
 
     @classmethod
     def from_entity(cls, puzzle: Puzzle) -> "PuzzleResponse":
@@ -50,6 +51,7 @@ class PuzzleResponse(BaseModel):
             initial_grid=puzzle.initial_grid,
             solution_grid=puzzle.solution_grid,
             trials=puzzle.trials,
+            id=puzzle.id,
         )
 
 
