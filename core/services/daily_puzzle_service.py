@@ -29,6 +29,8 @@ class DailyPuzzleService:
         self._repository.save(puzzle)
         return puzzle
 
-    # New puzzle every time, it is NOT saved (only for /dev demos)
+    # New puzzle every time (only for /dev demos). It is saved with an id so its
+    # score can be checked and go to that day's ranking
     def get_random_puzzle(self, date: str, difficulty: Difficulty) -> Puzzle:
-        return self._generator.generate_random(date, difficulty)
+        puzzle = self._generator.generate_random(date, difficulty)
+        return self._repository.save_random(puzzle)
