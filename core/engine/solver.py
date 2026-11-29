@@ -17,6 +17,7 @@ class Solver:
     _solution : list[list[int]] | None # Saves a snapshot of the first valid solution
 
 
+    # Another wrapper function that returns an actual SolveResult object to the frontend
     def solve(self, board: Board, max_solutions: int = 2) -> SolveResult:
         # Public entry point used by the Generator
         solutions, solution, trials = self._solve(board, max_solutions)
