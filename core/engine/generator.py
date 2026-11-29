@@ -1,4 +1,5 @@
 import hashlib
+import secrets
 from random import Random
 
 from core.engine.difficulty_grader import DifficultyGrader
@@ -19,11 +20,18 @@ class Generator:
         self._max_attempts = max_attempts
 
     def generate_daily(self, date: str, target: Difficulty) -> Puzzle:
+        return self._generate(date, target, date)
+
+    # Same as daily but with a random key, so every call gives a new puzzle (used in /dev)
+    def generate_random(self, date: str, target: Difficulty) -> Puzzle:
+        return self._generate(date, target, secrets.token_hex(8))
+
+    def _generate(self, date: str, target: Difficulty, key: str) -> Puzzle:
         backup: Puzzle | None = None
         backup_distance: int | None = None
 
         for attempt in range(self._max_attempts):
-            seed = self._compute_seed(date, attempt)
+            seed = self._compute_seed(key, attempt)
             rng = Random(seed)  
 
             board = self._build_full_board(rng)
@@ -53,8 +61,8 @@ class Generator:
 
         return backup
 
-    def _compute_seed(self, date: str, attempt: int) -> int:
-        text = f"{date}#{attempt}".encode("utf-8")
+    def _compute_seed(self, key: str, attempt: int) -> int:
+        text = f"{key}#{attempt}".encode("utf-8")
         digest = hashlib.sha256(text).hexdigest()
         return int(digest[:16], 16)  
 

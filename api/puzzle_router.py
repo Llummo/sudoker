@@ -87,6 +87,16 @@ def get_today_puzzle(
     return PuzzleResponse.from_entity(puzzle)
 
 
+# Has to be before /{puzzle_date}, if not "random" is read as a date
+@router.get("/random", response_model=PuzzleResponse)
+def get_random_puzzle(
+    difficulty: Difficulty = Query(Difficulty.MEDIUM),
+    service: DailyPuzzleService = Depends(get_puzzle_service),
+) -> PuzzleResponse:
+    puzzle = service.get_random_puzzle(Date.today().isoformat(), difficulty)
+    return PuzzleResponse.from_entity(puzzle)
+
+
 @router.get("/{puzzle_date}", response_model=PuzzleResponse)
 def get_puzzle_by_date(
     puzzle_date: Date,

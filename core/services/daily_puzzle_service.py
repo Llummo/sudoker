@@ -10,6 +10,9 @@ class PuzzleGenerator(Protocol):
     def generate_daily(self, date: str, target: Difficulty) -> Puzzle:
         ...
 
+    def generate_random(self, date: str, target: Difficulty) -> Puzzle:
+        ...
+
 
 class DailyPuzzleService:
 
@@ -25,3 +28,7 @@ class DailyPuzzleService:
         puzzle = self._generator.generate_daily(date, difficulty)
         self._repository.save(puzzle)
         return puzzle
+
+    # New puzzle every time, it is NOT saved (only for /dev demos)
+    def get_random_puzzle(self, date: str, difficulty: Difficulty) -> Puzzle:
+        return self._generator.generate_random(date, difficulty)
