@@ -10,6 +10,9 @@ from core.models.types.difficulty import Difficulty
 from core.services.daily_puzzle_service import DailyPuzzleService, PuzzleGenerator
 from infrastructure.puzzle_repository import PostgresPuzzleRepository
 
+class SolveRequest(BaseModel):
+    grid : list[list[int]]
+
 
 class PuzzleResponse(BaseModel):
     date: str
@@ -71,3 +74,6 @@ def get_puzzle_by_date(
 ) -> PuzzleResponse:
     puzzle = service.get_daily_puzzle(puzzle_date.isoformat(), difficulty)
     return PuzzleResponse.from_entity(puzzle)
+
+
+#@router.post("/{puzzle_solve}", response_model=)
