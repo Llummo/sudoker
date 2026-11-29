@@ -2,7 +2,7 @@ import os
 from datetime import date as Date
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from core.engine.solver import Solver
@@ -100,5 +100,8 @@ def get_puzzle_by_date(
 @router.post("/solve", response_model=SolveResponse)
 def solve_puzzle(request: SolveRequest) -> SolveResponse:
     service = SolverService(Solver())
-    result = service.get_solve_result(request.grid)
+    try:
+        result = service.get_solve_result(request.grid)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
     return SolveResponse.from_entity(result)
