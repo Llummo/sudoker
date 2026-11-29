@@ -14,6 +14,13 @@ class SolveRequest(BaseModel):
     grid : list[list[int]]
 
 
+class SolveResponse(BaseModel):
+    solution: list[list[int]] | None
+    solution_count: int
+    trials: int 
+    unique : bool
+
+
 class PuzzleResponse(BaseModel):
     date: str
     difficulty: Difficulty
