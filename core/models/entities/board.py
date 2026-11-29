@@ -70,33 +70,26 @@ class Board:
     # Converts from a matrix/grid to a Board
     @classmethod
     def from_matrix(cls, grid) -> Board:
-        cell_grid = [[]]
+        # Each Cell is created once and shared by its row, column and box regions
+        cell_grid = [
+            [Cell(row, col, grid[row][col] != 0, grid[row][col]) for col in range(9)]
+            for row in range(9)
+        ]
         regions = []
 
         for row in range(9):
-            cell_row = []
-            for col in range(9):
-                val = grid[row][col]
-                cell_row.append(Cell(row, col, val != 0, val))
-                cell_grid.append(cell_row )
-
-            regions.append(Region(RegionType.ROW, cell_row))
+            regions.append(Region(RegionType.ROW, [cell_grid[row][col] for col in range(9)]))
 
         for col in range(9):
-            col_row = []
-            for row in range(9):
-                val = grid[col][row]
-                col_row.append(Cell(row, col, val !=0, val))
-            regions.append(Region(RegionType.COL, col_row))
-
+            regions.append(Region(RegionType.COL, [cell_grid[row][col] for row in range(9)]))
 
         for box_row in (0, 3, 6):
             for box_col in (0, 3, 6):
-                box_cells = []
-                for row in range(box_row, box_row + 3):
-                    for col in range(box_col, box_col + 3):
-                        val = grid[row][col]
-                        box_cells.append(Cell(row, col, val != 0, val))
+                box_cells = [
+                    cell_grid[row][col]
+                    for row in range(box_row, box_row + 3)
+                    for col in range(box_col, box_col + 3)
+                ]
                 regions.append(Region(RegionType.BOX, box_cells))
         return cls(cell_grid, regions)
 
