@@ -92,3 +92,6 @@ class RankingService:
             player_score=player_score,
             technique_counts=self._scores.count_by_technique(puzzle_date, difficulty),
         )
+
+    def get_history(self, player_id: str) -> list[Score]:
+        return self._scores.find_history(player_id)
