@@ -1,3 +1,4 @@
+from enum import unique
 import os
 from datetime import date as Date
 from functools import lru_cache
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from core.models.entities.puzzle import Puzzle
+from core.models.entities.solve_result import SolveResult
 from core.models.types.difficulty import Difficulty
 from core.services.daily_puzzle_service import DailyPuzzleService, PuzzleGenerator
 from infrastructure.puzzle_repository import PostgresPuzzleRepository
@@ -16,9 +18,20 @@ class SolveRequest(BaseModel):
 
 class SolveResponse(BaseModel):
     solution: list[list[int]] | None
-    solution_count: int
+    solutions_count: int
     trials: int 
     unique : bool
+
+
+    # Assembler from entity to DTO
+    @classmethod
+    def from_entity(cls,  entity : SolveResult) -> "SolveResponse":
+        return cls(
+            solutions_count = entity.solutions_count,
+            solution = entity.solutions_list,
+            unique=entity.solutions_count == 1,
+            trials = entity.trials_count
+        )
 
 
 class PuzzleResponse(BaseModel):
