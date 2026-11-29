@@ -48,7 +48,7 @@ class Generator:
                 backup = puzzle
                 backup_distance = distance
 
-            if self._grader.evaluate(trials) == target:
+            if distance == 0 or self._grader.evaluate(trials) == target:
                 return puzzle
 
         return backup
