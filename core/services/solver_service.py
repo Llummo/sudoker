@@ -11,8 +11,8 @@ class SolverService:
     def __init__(self, solver : Solver):
         self._solver = solver
 
-    def get_solve_result(self, grid : list[list[int]], board : Board) -> SolveResult:
-        _board = board.from_matrix(grid)
+    def get_solve_result(self, grid : list[list[int]]) -> SolveResult:
+        _board = Board.from_matrix(grid)
 
         result = self._solver.solve(_board)
 

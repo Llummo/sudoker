@@ -66,7 +66,8 @@ class Board:
 
 
     # Converts from a matrix/grid to a Board
-    def from_matrix(self, grid) -> Board:
+    @classmethod
+    def from_matrix(cls, grid) -> Board:
         cell_grid = [[]]
         regions = []
 
@@ -95,7 +96,7 @@ class Board:
                         val = grid[row][col]
                         box_cells.append(Cell(row, col, val != 0, val))
                 regions.append(Region(RegionType.BOX, box_cells))
-        return Board(cell_grid, regions)
+        return cls(cell_grid, regions)
 
     # Returns converts the grid into an integer matrix
     def to_matrix(self) -> list[list[int]]:
