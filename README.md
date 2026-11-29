@@ -34,8 +34,9 @@ API de Sudoker (FastAPI + PostgreSQL).
 | `real` (defecto)        | `Generator` con `Solver` y `DifficultyGrader`.                           |
 | `placeholder`           | `core/engine/placeholder_generator.py`: puzzle de solución única, determinista por fecha, con la dificultad pedida (hardcodeada, no se calcula). |
 
-Por ahora el `DifficultyGrader` no califica por trials: asigna a todos los
-puzzles la dificultad de `DEFAULT_DIFFICULTY` (`MEDIUM` por defecto).
+El `DifficultyGrader` califica cada puzzle según los trials que necesitó el
+`Solver` (escala logarítmica: hasta 100 es `EASY`, hasta ~3160 `MEDIUM`, más es
+`HARD`). La dificultad se pide con `?difficulty=EASY|MEDIUM|HARD`.
 
 `placeholder` existía solo para probar la conexión con el frontend mientras el
 `Solver` y el `DifficultyGrader` se terminaban. Los puzzles se guardan en la tabla
