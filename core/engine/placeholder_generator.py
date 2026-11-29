@@ -11,6 +11,7 @@ Se elimina cuando el Generator real esté listo (ver PUZZLE_ENGINE en el README)
 """
 
 import hashlib
+import secrets
 from random import Random
 
 from core.models.entities.puzzle import Puzzle
@@ -59,7 +60,13 @@ def _line_order(rng: Random) -> list[int]:
 class PlaceholderGenerator:
 
     def generate_daily(self, date: str, target: Difficulty) -> Puzzle:
-        rng = Random(self._compute_seed(date))
+        return self._generate(date, target, date)
+
+    def generate_random(self, date: str, target: Difficulty) -> Puzzle:
+        return self._generate(date, target, secrets.token_hex(8))
+
+    def _generate(self, date: str, target: Difficulty, key: str) -> Puzzle:
+        rng = Random(self._compute_seed(key))
 
         digits = list(range(1, 10))
         rng.shuffle(digits)
@@ -82,6 +89,6 @@ class PlaceholderGenerator:
             trials=0,
         )
 
-    def _compute_seed(self, date: str) -> int:
-        digest = hashlib.sha256(f"placeholder#{date}".encode("utf-8")).hexdigest()
+    def _compute_seed(self, key: str) -> int:
+        digest = hashlib.sha256(f"placeholder#{key}".encode("utf-8")).hexdigest()
         return int(digest[:16], 16)
