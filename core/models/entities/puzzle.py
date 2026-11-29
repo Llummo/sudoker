@@ -10,3 +10,4 @@ class Puzzle:
     initial_grid: list[list[int]]
     solution_grid: list[list[int]]
     trials: int
+    id: int | None = None  # only random /dev puzzles have one
