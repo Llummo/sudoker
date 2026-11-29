@@ -38,6 +38,10 @@ class ScoreRepository(ABC):
     def best_time(self, puzzle_date: str, difficulty: Difficulty) -> int | None:
         ...
 
+    @abstractmethod
+    def find_history(self, player_id: str) -> list[Score]:
+        ...
+
 
 class PostgresScoreRepository(ScoreRepository):
 
@@ -177,3 +181,27 @@ class PostgresScoreRepository(ScoreRepository):
                 (puzzle_date, difficulty.value),
             ).fetchone()
         return row[0]
+
+    # All the scores of one player, newest first. The position is the one they had that day
+    def find_history(self, player_id: str) -> list[Score]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                WITH ranked AS (
+                    SELECT id, player_id, username, puzzle_date::text AS puzzle_date, difficulty,
+                           time_seconds, technique,
+                           RANK() OVER (PARTITION BY puzzle_date, difficulty ORDER BY time_seconds) AS position
+                    FROM scores
+                )
+                SELECT id, player_id, username, puzzle_date, difficulty, time_seconds, technique, position
+                FROM ranked
+                WHERE player_id = %s
+                ORDER BY puzzle_date DESC, difficulty
+                """,
+                (player_id,),
+            ).fetchall()
+
+        history = []
+        for row in rows:
+            history.append(self._to_score(row))
+        return history
