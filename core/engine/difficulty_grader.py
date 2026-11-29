@@ -1,23 +1,42 @@
 import os
+import math
 
 from core.models.types.difficulty import Difficulty
-
+print("ESTE ES EL ARCHIVO NUEVO")
 
 class DifficultyGrader:
     """TEMPORARY grader: grading by trials is not implemented yet.
 
-    Every puzzle is graded with the default difficulty (DEFAULT_DIFFICULTY:
-    EASY | MEDIUM | HARD, MEDIUM if unset) at distance 0 from any target, so
-    the Generator keeps its first attempt.
+    Decide qué tan difícil fue un puzzle, a partir de cuántas pruebas
+    (trials) necesitó el Solver para resolverlo.
     """
 
-    def __init__(self, default: Difficulty | None = None):
-        self._default = default or Difficulty(
-            os.environ.get("DEFAULT_DIFFICULTY", Difficulty.MEDIUM.value).upper()
-        )
+    _LIMITE_FACIL = 2.0      # log10(100)     -> hasta 100 trials es FÁCIL
+    _LIMITE_MEDIA = 3.5      # log10(3162)    -> hasta ~3160 trials es MEDIA
+    
+    _ORDEN_NIVELES = [Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD]
 
+
+    #Trials del solver para calificarlo en una dificultad.
     def evaluate(self, trials: int) -> Difficulty:
-        return self._default
+        nivel_log = self._a_escala_logaritmica(trials)
 
+        if nivel_log <= self._LIMITE_FACIL:
+            return Difficulty.EASY
+        if nivel_log <= self._LIMITE_MEDIA:
+            return Difficulty.MEDIUM
+        return Difficulty.HARD
+
+    #Distancia de la dificultad bucada de la dificultad real del puzzle
     def distance(self, trials: int, target: Difficulty) -> int:
-        return 0
+        
+        obtenido = self.evaluate(trials)
+
+        posicion_obtenida = self._ORDEN_NIVELES.index(obtenido)
+        posicion_buscada = self._ORDEN_NIVELES.index(target)
+
+        return abs(posicion_obtenida - posicion_buscada)
+
+    
+    def _a_escala_logaritmica(self, trials: int) -> float:
+        return math.log10(max(trials, 1))
