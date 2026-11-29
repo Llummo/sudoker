@@ -1,23 +1,19 @@
-import os
 import math
 
 from core.models.types.difficulty import Difficulty
-print("ESTE ES EL ARCHIVO NUEVO")
 
 class DifficultyGrader:
-    """TEMPORARY grader: grading by trials is not implemented yet.
-
-    Decide qué tan difícil fue un puzzle, a partir de cuántas pruebas
-    (trials) necesitó el Solver para resolverlo.
+    """Decides how hard a puzzle was, based on how many attempts
+    (trials) the Solver needed to solve it.
     """
 
-    _LIMITE_FACIL = 2.0      # log10(100)     -> hasta 100 trials es FÁCIL
-    _LIMITE_MEDIA = 3.5      # log10(3162)    -> hasta ~3160 trials es MEDIA
+    _LIMITE_FACIL = 2.0      # log10(100)     -> up to 100 trials is EASY
+    _LIMITE_MEDIA = 3.5      # log10(3162)    -> up to ~3160 trials is MEDIUM
     
     _ORDEN_NIVELES = [Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD]
 
 
-    #Trials del solver para calificarlo en una dificultad.
+    # Grades the solver trials into a difficulty
     def evaluate(self, trials: int) -> Difficulty:
         nivel_log = self._a_escala_logaritmica(trials)
 
@@ -27,7 +23,7 @@ class DifficultyGrader:
             return Difficulty.MEDIUM
         return Difficulty.HARD
 
-    #Distancia de la dificultad bucada de la dificultad real del puzzle
+    # How far the target difficulty is from the puzzle's real difficulty
     def distance(self, trials: int, target: Difficulty) -> int:
         
         obtenido = self.evaluate(trials)
