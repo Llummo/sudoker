@@ -25,6 +25,7 @@ class ScoreRequest(BaseModel):
     difficulty: Difficulty
     time_seconds: int = Field(gt=0)
     grid: list[list[int]]
+    random_puzzle_id: int | None = None  # only sent for random /dev puzzles
 
 
 class TechniqueRequest(BaseModel):
@@ -118,6 +119,7 @@ def submit_score(
             body.username,
             body.time_seconds,
             body.grid,
+            body.random_puzzle_id,
         )
     except PuzzleNotFoundError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
