@@ -95,3 +95,10 @@ class RankingService:
 
     def get_history(self, player_id: str) -> list[Score]:
         return self._scores.find_history(player_id)
+
+    # The score of a player for one day, to know if they already played it
+    def get_player_score(self, puzzle_date: str, difficulty: Difficulty, player_id: str) -> Score:
+        score = self._scores.find_by_player(puzzle_date, difficulty, player_id)
+        if score is None:
+            raise ScoreNotFoundError("El jugador todavía no tiene un tiempo para este puzzle")
+        return score
