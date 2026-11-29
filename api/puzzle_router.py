@@ -5,10 +5,34 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
+from core.engine.solver import Solver
 from core.models.entities.puzzle import Puzzle
+from core.models.entities.solve_result import SolveResult
 from core.models.types.difficulty import Difficulty
 from core.services.daily_puzzle_service import DailyPuzzleService, PuzzleGenerator
+from core.services.solver_service import SolverService
 from infrastructure.puzzle_repository import PostgresPuzzleRepository
+
+class SolveRequest(BaseModel):
+    grid : list[list[int]]
+
+
+class SolveResponse(BaseModel):
+    solution: list[list[int]] | None
+    solutions_count: int
+    trials: int 
+    unique : bool
+
+
+    # Assembler from entity to DTO
+    @classmethod
+    def from_entity(cls,  entity : SolveResult) -> "SolveResponse":
+        return cls(
+            solutions_count = entity.solutions_count,
+            solution = entity.solutions_list,
+            unique=entity.solutions_count == 1,
+            trials = entity.trials_count
+        )
 
 
 class PuzzleResponse(BaseModel):
@@ -71,3 +95,10 @@ def get_puzzle_by_date(
 ) -> PuzzleResponse:
     puzzle = service.get_daily_puzzle(puzzle_date.isoformat(), difficulty)
     return PuzzleResponse.from_entity(puzzle)
+
+
+@router.post("/solve", response_model=SolveResponse)
+def solve_puzzle(request: SolveRequest) -> SolveResponse:
+    service = SolverService(Solver())
+    result = service.get_solve_result(request.grid)
+    return SolveResponse.from_entity(result)

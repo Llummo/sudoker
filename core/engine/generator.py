@@ -96,7 +96,8 @@ class Generator:
             options = sorted(best_candidates)
             rng.shuffle(options)
             for value in options:
-                best_cell.value = value 
+                if best_cell is not None:
+                    best_cell.value = value 
                 if fill():
                     return True
                 best_cell.clear()        
