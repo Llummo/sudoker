@@ -31,11 +31,14 @@ API de Sudoker (FastAPI + PostgreSQL).
 
 | Valor                   | Qué usa                                                                 |
 |-------------------------|-------------------------------------------------------------------------|
-| `placeholder` (defecto) | `core/engine/placeholder_generator.py`: puzzle de solución única, determinista por fecha, con la dificultad pedida (hardcodeada, no se calcula). |
-| `real`                  | `Generator` con `Solver` y `DifficultyGrader`.                           |
+| `real` (defecto)        | `Generator` con `Solver` y `DifficultyGrader`.                           |
+| `placeholder`           | `core/engine/placeholder_generator.py`: puzzle de solución única, determinista por fecha, con la dificultad pedida (hardcodeada, no se calcula). |
 
-`placeholder` existe solo para probar la conexión con el frontend mientras el
-`Solver` y el `DifficultyGrader` se terminan. Los puzzles se guardan en la tabla
+Por ahora el `DifficultyGrader` no califica por trials: asigna a todos los
+puzzles la dificultad de `DEFAULT_DIFFICULTY` (`MEDIUM` por defecto).
+
+`placeholder` existía solo para probar la conexión con el frontend mientras el
+`Solver` y el `DifficultyGrader` se terminaban. Los puzzles se guardan en la tabla
 `puzzles`, así que al cambiar a `real` hay que borrar los del día generados con
 el placeholder:
 
