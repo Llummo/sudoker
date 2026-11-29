@@ -30,10 +30,9 @@ class PuzzleResponse(BaseModel):
 
 
 def build_generator() -> PuzzleGenerator:
-    # PUZZLE_ENGINE=placeholder (por defecto) mientras Solver y DifficultyGrader
-    # están en desarrollo. Con PUZZLE_ENGINE=real se usa el Generator del engine.
-    # Los imports van aquí dentro para que el engine incompleto no rompa el arranque.
-    if os.environ.get("PUZZLE_ENGINE", "placeholder").lower() == "real":
+    # PUZZLE_ENGINE=real (por defecto) usa el Generator del engine con Solver y
+    # DifficultyGrader. PUZZLE_ENGINE=placeholder usa el generador temporal.
+    if os.environ.get("PUZZLE_ENGINE", "real").lower() == "real":
         from core.engine.difficulty_grader import DifficultyGrader
         from core.engine.generator import Generator
         from core.engine.solver import Solver
