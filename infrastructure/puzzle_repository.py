@@ -18,6 +18,14 @@ class PuzzleRepository(ABC):
     def save(self, puzzle: Puzzle) -> None:
         ...
 
+    @abstractmethod
+    def save_random(self, puzzle: Puzzle) -> Puzzle:
+        ...
+
+    @abstractmethod
+    def find_random(self, puzzle_id: int) -> Puzzle | None:
+        ...
+
 
 class PostgresPuzzleRepository(PuzzleRepository):
 
@@ -33,6 +41,19 @@ class PostgresPuzzleRepository(PuzzleRepository):
         )
     """
 
+    # Random /dev puzzles live in their own table, so the daily ones stay one per day
+    _CREATE_RANDOM_TABLE = """
+        CREATE TABLE IF NOT EXISTS random_puzzles (
+            id            SERIAL      PRIMARY KEY,
+            puzzle_date   DATE        NOT NULL,
+            difficulty    VARCHAR(10) NOT NULL,
+            initial_grid  JSONB       NOT NULL,
+            solution_grid JSONB       NOT NULL,
+            trials        INTEGER     NOT NULL,
+            created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+    """
+
     def __init__(self, dsn: str | None = None):
         self._dsn = dsn or os.environ["DATABASE_URL"]
         self._create_table()
@@ -43,6 +64,7 @@ class PostgresPuzzleRepository(PuzzleRepository):
     def _create_table(self) -> None:
         with self._connect() as conn:
             conn.execute(self._CREATE_TABLE)
+            conn.execute(self._CREATE_RANDOM_TABLE)
 
     def find_by_date_and_difficulty(self, date: str, difficulty: Difficulty) -> Puzzle | None:
         with self._connect() as conn:
@@ -82,3 +104,45 @@ class PostgresPuzzleRepository(PuzzleRepository):
                     puzzle.trials,
                 ),
             )
+
+    def save_random(self, puzzle: Puzzle) -> Puzzle:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO random_puzzles (puzzle_date, difficulty, initial_grid, solution_grid, trials)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    puzzle.date,
+                    puzzle.difficulty.value,
+                    Jsonb(puzzle.initial_grid),
+                    Jsonb(puzzle.solution_grid),
+                    puzzle.trials,
+                ),
+            ).fetchone()
+        puzzle.id = row[0]
+        return puzzle
+
+    def find_random(self, puzzle_id: int) -> Puzzle | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT puzzle_date::text, difficulty, initial_grid, solution_grid, trials, id
+                FROM random_puzzles
+                WHERE id = %s
+                """,
+                (puzzle_id,),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return Puzzle(
+            date=row[0],
+            difficulty=Difficulty(row[1]),
+            initial_grid=row[2],
+            solution_grid=row[3],
+            trials=row[4],
+            id=row[5],
+        )
