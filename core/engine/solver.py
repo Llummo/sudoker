@@ -2,6 +2,7 @@
 
 from core.models.entities.board import Board
 from core.models.entities.cell import Cell
+from core.models.entities.solve_result import SolveResult
 
 
 class Solver: 
@@ -16,7 +17,16 @@ class Solver:
     _solution : list[list[int]] | None # Saves a snapshot of the first valid solution
 
 
-    def _solve(self, board: Board, max_solutions: int = 2) -> tuple[int, list[list[int]] | None, int]: 
+    def solve(self, board: Board, max_solutions: int = 2) -> SolveResult:
+        # Public entry point used by the Generator
+        solutions, solution, trials = self._solve(board, max_solutions)
+        return SolveResult(
+            solutions_count=solutions,
+            trials_count=trials,
+            solutions_list=solution,
+        )
+
+    def _solve(self, board: Board, max_solutions: int = 2) -> tuple[int, list[list[int]] | None, int]:
         #backtrack affects self. variables:
         """
             If we dont reset them here, the problem is that when we want to solve another puzzle,
