@@ -2,6 +2,8 @@ import hashlib
 import secrets
 from random import Random
 
+from annotated_types import MaxLen
+
 from core.engine.difficulty_grader import DifficultyGrader
 from core.engine.solver import Solver
 from core.models.entities.board import Board
@@ -85,7 +87,10 @@ class Generator:
 
         return Board(grid, regions)
 
-    def _build_full_board(self, rng: Random) -> Board:
+
+    """
+
+  def _build_full_board(self, rng: Random) -> Board:
         board = self._build_empty_board()
 
         def fill() -> bool:
@@ -114,6 +119,16 @@ class Generator:
         fill()  
         return board
 
+
+    """ 
+
+    def _build_full_board(self, rng: Random) -> Board:
+        empty = Board.from_matrix([[0] * 9 for _ in range(9)])
+        result = self._solver.solve(empty, max_solutions=2, rng=rng)
+        if result.solutions_list is None:
+            raise RuntimeError('could not fill an empty board')
+        return Board.from_matrix(result.solutions_list)
+  
     def _carve_holes(self, board: Board, rng: Random) -> None:
 
         cells = [board.get_cell(r, c) for r in range(9) for c in range(9)]
