@@ -1,5 +1,7 @@
 
 
+from random import Random
+
 from core.engine.constraint_graph import ConstraintGraph
 from core.models.entities.board import Board
 from core.models.entities.cell import Cell
@@ -14,6 +16,7 @@ class Solver:
         self._solution : list[list[int]] | None = None
         self._use_propagation : bool = use_propagation
         self._graph : ConstraintGraph = ConstraintGraph()
+        self.rng : Random | None = None
     _solutions: int #Counts how many solutions there are
     _trials : int # Counts the amount of times the solver has attempted to get a solution
     _max_solutions : int # Determines the maximum amount of solutions
@@ -23,16 +26,16 @@ class Solver:
 
 
     # Another wrapper function that returns an actual SolveResult object to the frontend
-    def solve(self, board: Board, max_solutions: int = 2) -> SolveResult:
+    def solve(self, board: Board, max_solutions: int = 2, rng: Random | None = None) -> SolveResult:
         # Public entry point used by the Generator
-        solutions, solution, trials = self._solve(board, max_solutions)
+        solutions, solution, trials = self._solve(board, max_solutions, rng)
         return SolveResult(
             solutions_count=solutions,
             trials_count=trials,
             solutions_list=solution,
         )
 
-    def _solve(self, board: Board, max_solutions: int = 2) -> tuple[int, list[list[int]] | None, int]:
+    def _solve(self, board: Board, max_solutions: int = 2, rng : Random | None= None) -> tuple[int, list[list[int]] | None, int]:
         #backtrack affects self. variables:
         """
             If we dont reset them here, the problem is that when we want to solve another puzzle,
@@ -84,7 +87,7 @@ class Solver:
                 self._solution = [[next(iter(domains[row * 9 + col])) for col in range(9)] for row in range(9)]
             return
 
-        for digit in sorted(domains[index]):
+        for digit in self._digit_order(domains[index]):
             if self._solutions >= self._max_solutions:
                 break
 
@@ -123,6 +126,14 @@ class Solver:
 
         return best_index
 
+
+    def _digit_order(self, digits: set[int]) -> list[int]:
+        order = sorted(digits)
+        if self.rng is not None:
+            self.rng.shuffle(order)
+        return order
+
+
     def _backtrack(self, board: Board) -> None:
         if self._solutions >= self._max_solutions:
             return
@@ -152,7 +163,7 @@ class Solver:
             if we dont use sorted, the randomness regarding the navigation of the
             candidates set could be too unstable, leading to unprecise results.
         """
-        for digit in sorted(candidates):
+        for digit in self._digit_order(candidates):
             # Same condition as before, found 2 or more solutions, break
             if self._solutions >= self._max_solutions:
                 break
