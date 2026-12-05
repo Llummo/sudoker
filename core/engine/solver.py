@@ -47,6 +47,7 @@ class Solver:
         self._trials = 0
         self._max_solutions = max_solutions
         self._solution = None
+        self.rng = rng
 
         if self._use_propagation:
             domains = self._initial_domains(board)
@@ -126,7 +127,15 @@ class Solver:
 
         return best_index
 
+    """
 
+    Today's seed shuffles the order the solver tries digits in, and each different first try sends it down a different path, so ea      ch day gets its own finished board.
+
+    Basically, trying a different digit first changes the path of the algorithm:
+    the neighbors lose a different digit, so their candidates (N) change, MRV picks
+    a different next cell, and from there the empty neighbors (X) change too.
+
+    """
     def _digit_order(self, digits: set[int]) -> list[int]:
         order = sorted(digits)
         if self.rng is not None:
